@@ -1,0 +1,21 @@
+{
+  "name": "instruction-health",
+  "version": "1.4.2",
+  "description": "Review proposed edits to project instructions and plan a cleanup of oversized AGENTS.md, CLAUDE.md and project rules. Both skills run on request.",
+  "author": {
+    "name": "Ivan Magda"
+  },
+  "license": "MIT",
+  "keywords": [
+    "instructions",
+    "agents-md",
+    "claude-md",
+    "developer-tools",
+    "documentation"
+  ],
+  "displayName": "Instruction Health",
+  "homepage": "https://github.com/ivan-magda/instruction-health-skills",
+  "repository": "https://github.com/ivan-magda/instruction-health-skills",
+  "documentationUrl": "https://github.com/ivan-magda/instruction-health-skills#readme",
+  "supportUrl": "https://github.com/ivan-magda/instruction-health-skills/issues"
+}

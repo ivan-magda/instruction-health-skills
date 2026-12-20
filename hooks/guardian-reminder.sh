@@ -49,9 +49,8 @@ if ! printf '%s\n' "$file_path" \
   exit 0
 fi
 
-# permissionDecision=allow keeps the normal permission flow; additionalContext
-# carries the reminder. Single-line JSON to stdout — Claude Code parses it.
+# Supply context only. Leave permission decisions to Claude Code.
 cat <<'JSON'
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow","additionalContext":"Before this Edit/Write, invoke the `instruction-guardian` skill and run the six-step checklist. The checklist is mandatory regardless of edit size (1-line tweak, typo, appended list item all trigger it). The `instruction-cleanup` Phase-3 carve-out flag is not active, so treat this as a routine edit — unless an approved instruction-cleanup Phase-2 plan is on record in this conversation and the flag was cleared (session restart) or deliberately disarmed for a deviation; in that case re-arm it per instruction-cleanup Step 0 before continuing."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"Before this Edit/Write, invoke the `instruction-guardian` skill and run the six-step checklist. The checklist is mandatory regardless of edit size (1-line tweak, typo, appended list item all trigger it). The `instruction-cleanup` Phase-3 carve-out flag is not active, so treat this as a routine edit — unless an approved instruction-cleanup Phase-2 plan is on record in this conversation and the flag was cleared (session restart) or deliberately disarmed for a deviation; in that case re-arm it per instruction-cleanup Step 0 before continuing."}}
 JSON
 exit 0

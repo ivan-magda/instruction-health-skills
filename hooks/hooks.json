@@ -5,14 +5,14 @@
       {
         "matcher": "Edit|Write",
         "hooks": [
-          { "type": "command", "command": "sh ${CLAUDE_PLUGIN_ROOT}/hooks/guardian-reminder.sh" }
+          { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/guardian-reminder.sh\"" }
         ]
       }
     ],
     "SessionStart": [
       {
         "hooks": [
-          { "type": "command", "command": "sh ${CLAUDE_PLUGIN_ROOT}/hooks/clear-cleanup-flag.sh" }
+          { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/clear-cleanup-flag.sh\"" }
         ]
       }
     ]

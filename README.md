@@ -2,7 +2,7 @@
 
 > Agent skills that keep AI assistant instruction files (AGENTS.md, CLAUDE.md, MEMORY.md) lean.
 
-Two skills work together: a **guardian** that runs before an instruction file is edited to prevent bloat, and a three-phase **cleanup** for files that have already grown too large. They work with Claude, Cursor, Windsurf, Copilot, Codex, and other AI coding assistants that support the Agent Skills / AGENTS.md format.
+Use **guardian** to check a proposed edit and **cleanup** to restructure files that have grown too large. The repository plugins add automatic reminders. The Claude Directory edition runs on request and focuses on project files. They work with Claude, Cursor, Windsurf, Copilot, Codex, and other AI coding assistants that support the Agent Skills / AGENTS.md format.
 
 ## Table of Contents
 
@@ -11,6 +11,8 @@ Two skills work together: a **guardian** that runs before an instruction file is
 - [Features](#features)
 - [Installation](#installation)
 - [Usage](#usage)
+- [Troubleshooting](#troubleshooting)
+- [Support](#support)
 - [Project Structure](#project-structure)
 - [Contributing](#contributing)
 - [License](#license)
@@ -41,7 +43,7 @@ These skills handle context-budget hygiene as a set of facts, leaving opinions a
 
 | Skill                  | When to use it                                                                                                                                                              | What it does                                                                                                                                                                                |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `instruction-guardian` | Day-to-day gate. Runs before every edit to CLAUDE.md / AGENTS.md / MEMORY.md / `.claude/rules/`, keeping files from re-bloating.                                            | Runs a six-step checklist: line budget, dedup check, litmus test, destination routing, format rules, `@`-import prevention. Pushes back when content doesn't belong in an instruction file. |
+| `instruction-guardian` | Run before you edit CLAUDE.md / AGENTS.md / MEMORY.md / `.claude/rules/`, keeping files from re-bloating.                                            | Runs a six-step checklist: line budget, dedup check, litmus test, destination routing, format rules, `@`-import prevention. Pushes back when content doesn't belong in an instruction file. |
 | `instruction-cleanup`  | One-time fix. Run when files have grown past ~200 lines or ~40k chars and agent performance has degraded. Produces a written plan you approve before anything is rewritten. | Three-phase audit, plan, and implement procedure. Measures the full context-budget surface area, classifies every section, and restructures with a needle-grep verification step.           |
 
 Cleanup fixes the past, guardian prevents the future.
@@ -85,7 +87,7 @@ Install the plugin:
 /plugin install instruction-health@instruction-health-skills
 ```
 
-The plugin ships a `PreToolUse` hook that reminds the agent to invoke `instruction-guardian` before any `Edit` or `Write` against an instruction file (CLAUDE.md / AGENTS.md / MEMORY.md / `.claude/rules/` / memory topic files), and a `SessionStart` hook that clears any leftover `instruction-cleanup` carve-out flag. Both activate when the plugin is installed, with no extra configuration.
+The plugin ships a `PreToolUse` hook that reminds the agent to invoke `instruction-guardian` before any `Edit` or `Write` against an instruction file (CLAUDE.md / AGENTS.md / MEMORY.md / `.claude/rules/` / memory topic files), and a `SessionStart` hook that clears any leftover `instruction-cleanup` carve-out flag. Review the hooks before enabling them. The reminder adds context and leaves permission decisions to Claude Code.
 
 To provide both skills to everyone working in a repository, configure the repository's `.claude/settings.json`:
 
@@ -142,6 +144,10 @@ For where to save skills, follow your tool's documentation:
 - **Claude:** [Using Skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview#using-skills)
 - **Cursor:** [Enabling Skills](https://cursor.com/docs/context/skills#enabling-skills)
 
+### Claude Directory edition
+
+The standalone `plugin/` bundle contains two on-demand skills for project instructions. It excludes shell scripts, automatic edit reminders, cleanup flags and private memory workflows. Use the repository plugin above if you need hooks. Choose one edition per agent. To try the Directory edition from a clone, start Claude Code with `claude --plugin-dir ./plugin`.
+
 ## Usage
 
 Ask your agent to run the guardian before adding to an instruction file:
@@ -152,7 +158,17 @@ Run the cleanup once files have already bloated:
 
 > Use the instruction-cleanup skill to audit this repo's instruction files and propose a restructuring plan
 
+> Use instruction-cleanup to compare the root AGENTS.md with our project rules. Show me the duplicated sections and wait for approval before editing.
+
 To confirm a skill is active, watch for your agent referencing the checklist or workflow in the relevant `SKILL.md` on instruction-file edits: the guardian before a write, the cleanup when files are already bloated.
+
+## Troubleshooting
+
+If reminders are missing, check which edition you installed. Only the repository plugins include hooks. In Claude Code, run `claude plugin details instruction-health@instruction-health-skills`. In Codex, check `/hooks`. For a skills-only install, ask for `instruction-guardian` before the edit.
+
+## Support
+
+[Open a GitHub issue](https://github.com/ivan-magda/instruction-health-skills/issues) with your host, version, install method and a minimal example. Redact private instructions and project data.
 
 ## Project Structure
 
@@ -165,6 +181,7 @@ instruction-health-skills/
 │   └── plugin.json                      # Codex manifest, same skill folders
 ├── .agents/plugins/
 │   └── marketplace.json                 # Codex marketplace catalog
+├── plugin/                              # On-demand Directory edition, no hooks
 ├── hooks/
 │   ├── hooks.json                       # Claude Code hook wiring
 │   ├── codex-hooks.json                 # Codex hook wiring
