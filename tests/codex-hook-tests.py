@@ -20,7 +20,7 @@ class HookTests(unittest.TestCase):
         self.root = Path(temporary_directory.name)
 
         self.codex_plugin_root = self.root / "plugin with spaces"
-        self.claude_plugin_root = self.root / "claude-plugin"
+        self.claude_plugin_root = self.root / "claude plugin with spaces"
         for plugin_root in (self.codex_plugin_root, self.claude_plugin_root):
             shutil.copytree(REPOSITORY_ROOT / "hooks", plugin_root / "hooks")
 
@@ -99,7 +99,7 @@ class HookTests(unittest.TestCase):
             hook_output = outputs[0]["hookSpecificOutput"]
             self.assertEqual(hook_output["hookEventName"], "PreToolUse")
             self.assertIn("instruction-guardian", hook_output["additionalContext"])
-            self.assertEqual(hook_output["permissionDecision"], "allow")
+            self.assertNotIn("permissionDecision", hook_output)
         else:
             self.assertEqual(outputs, [])
 
@@ -192,6 +192,14 @@ class HookTests(unittest.TestCase):
                 self.assertTrue(other_project_flag.exists())
                 self.run_event("codex", "SessionStart", {"source": source})
         self.assert_patch_reminder("*** Delete File: AGENTS.md")
+
+    def test_claude_reminds_without_authorizing_edits(self):
+        for tool in ("Edit", "Write"):
+            payload = {"tool_name": tool, "tool_input": {"file_path": "CLAUDE.md"}}
+            output, = self.run_event("claude", "PreToolUse", payload)
+            reminder = output["hookSpecificOutput"]
+            self.assertIn("instruction-guardian", reminder["additionalContext"])
+            self.assertNotIn("permissionDecision", reminder)
 
     def test_claude_project_override_and_compaction_unchanged(self):
         self.environment["CLAUDE_PROJECT_DIR"] = str(self.project_directory.parent)

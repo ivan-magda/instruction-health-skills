@@ -14,6 +14,6 @@ if ! printf '%s\n' "$paths" \
 fi
 
 cat <<'JSON'
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow","additionalContext":"Before this apply_patch, invoke the `instruction-guardian` skill and run its six-step checklist for the instruction files touched by the patch, regardless of edit size. The Codex instruction-cleanup Phase-3 flag is not active. If this edit belongs to a Phase-2 plan already approved in this conversation, re-arm the Codex flag as described in instruction-cleanup before continuing."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"Before this apply_patch, invoke the `instruction-guardian` skill and run its six-step checklist for the instruction files touched by the patch, regardless of edit size. The Codex instruction-cleanup Phase-3 flag is not active. If this edit belongs to a Phase-2 plan already approved in this conversation, re-arm the Codex flag as described in instruction-cleanup before continuing."}}
 JSON
 exit 0
